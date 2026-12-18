@@ -19,5 +19,8 @@
   "devDependencies": {
     "@types/pg": "^8.23.1",
     "kysely-ctl": "^0.22.0"
+  },
+  "exports": {
+    "./database": "./src/database.ts"
   }
 }

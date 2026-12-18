@@ -1,5 +1,5 @@
 import { defineConfig } from "kysely-ctl"
-import { dialect } from "./src/client"
+import { dialect } from "./src/dialect"
 import { CamelCasePlugin } from "kysely"
 
 export default defineConfig({

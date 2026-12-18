@@ -1,7 +1,7 @@
 import { Database } from "@/types/database"
 import { Executable, Kysely } from "kysely"
 import { Array, Context, Effect, Layer, Option, Schema } from "effect"
-import { DatabaseClientService } from "./client";
+import { KyselyService } from "./kysely";
 
 const Info = Schema.Struct({
   code: Schema.String,
@@ -20,7 +20,7 @@ export class DatabaseService extends Context.Service<DatabaseService>()(
   "DatabaseService",
   {
     make: Effect.gen(function* () {
-      const db = yield* DatabaseClientService
+      const kysely = yield* KyselyService
 
       const execute = <A>(executable: () => Promise<A>) =>
         Effect.tryPromise({
@@ -33,24 +33,24 @@ export class DatabaseService extends Context.Service<DatabaseService>()(
         })
 
       return {
-        maybeOne: <A>(query: (db: Kysely<Database>) => Executable<A>) =>
-          execute(() => query(db).executeTakeFirst()).pipe(
+        maybeOne: <A>(query: (kysely: Kysely<Database>) => Executable<A>) =>
+          execute(() => query(kysely).executeTakeFirst()).pipe(
             Effect.map(Option.fromNullishOr)
           ),
 
-        requireOne: <A>(query: (db: Kysely<Database>) => Executable<A>) =>
-          execute(() => query(db).executeTakeFirst()).pipe(
+        requireOne: <A>(query: (kysely: Kysely<Database>) => Executable<A>) =>
+          execute(() => query(kysely).executeTakeFirst()).pipe(
             Effect.map(Option.fromNullishOr),
             Effect.flatMap(Effect.fromOption)
           ),
 
-        maybeSome: <A>(query: (db: Kysely<Database>) => Executable<A>) =>
-          execute(() => query(db).execute()).pipe(
+        maybeSome: <A>(query: (kysely: Kysely<Database>) => Executable<A>) =>
+          execute(() => query(kysely).execute()).pipe(
             Effect.map(Option.liftPredicate(Array.isArrayNonEmpty))
           ),
 
-        requireSome: <A>(query: (db: Kysely<Database>) => Executable<A>) =>
-          execute(() => query(db).execute()).pipe(
+        requireSome: <A>(query: (kysely: Kysely<Database>) => Executable<A>) =>
+          execute(() => query(kysely).execute()).pipe(
             Effect.map(Option.liftPredicate(Array.isArrayNonEmpty)),
             Effect.flatMap(Effect.fromOption)
           ),
@@ -59,6 +59,6 @@ export class DatabaseService extends Context.Service<DatabaseService>()(
   }
 ) {
   static readonly layer = Layer.effect(this, this.make).pipe(
-    Layer.provide(DatabaseClientService.Live)
+    Layer.provide(KyselyService.layer)
   )
 }
