@@ -1,6 +1,5 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src", "../kysely.config.ts"],
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]

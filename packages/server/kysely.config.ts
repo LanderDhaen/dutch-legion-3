@@ -1,14 +1,14 @@
 import { defineConfig } from "kysely-ctl"
-import { dialect } from "./src/dialect"
+import { dialect } from "./src/database/dialect"
 import { CamelCasePlugin } from "kysely"
 
 export default defineConfig({
   dialect: dialect,
   plugins: [new CamelCasePlugin()],
   migrations: {
-    migrationFolder: "src/migrations",
+    migrationFolder: "src/database/migrations",
   },
   seeds: {
-    seedFolder: "src/seeds",
+    seedFolder: "src/database/seeds",
   },
 })

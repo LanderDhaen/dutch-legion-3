@@ -1,0 +1,26 @@
+{
+  "name": "@workspace/server",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "oxlint",
+    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "kysely migrate latest",
+    "db:rollback": "kysely migrate rollback --all",
+    "db:reset": "kysely migrate rollback --all && kysely migrate latest",
+    "db:seed": "kysely migrate rollback --all && kysely migrate latest && kysely seed run"
+  },
+  "dependencies": {
+    "kysely": "0.29.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "kysely-ctl": "^0.22.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
