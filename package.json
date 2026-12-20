@@ -1,6 +1,7 @@
 {
   "name": "dutch-legion-3",
   "version": "0.0.1",
+  "type": "module",
   "private": true,
   "scripts": {
     "build": "turbo build",
