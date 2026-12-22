@@ -6,7 +6,7 @@ import {
   GatewayIntentBits,
 } from "discord.js"
 
-import { ping } from "@/commands/ping"
+import { ping } from "#commands/ping"
 
 export interface Command {
   data: SlashCommandBuilder

@@ -14,6 +14,14 @@ export const up = async (db: Kysely<any>) => {
     .addColumn("isActive", "boolean", (c) => c.notNull().defaultTo(true))
     .addColumn("username", "text", (c) => c.notNull())
     .addColumn("globalName", "text")
+    .addColumn("firstJoinedAt", "timestamptz", (c) =>
+      c.notNull().defaultTo("now()")
+    )
+    .addColumn("lastJoinedAt", "timestamptz", (c) =>
+      c.notNull().defaultTo("now()")
+    )
+    .addColumn("lastLeftAt", "timestamptz")
+    .addColumn("rejoins", "integer", (c) => c.notNull().defaultTo(0))
     .execute()
 }
 

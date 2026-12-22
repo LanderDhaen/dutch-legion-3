@@ -20,6 +20,12 @@
     "@types/pg": "^8.23.1",
     "kysely-ctl": "^0.22.0"
   },
+  "imports": {
+    "#types/*": "./src/types/*.ts",
+    "#data/*": "./src/data/*.ts",
+    "#services/*": "./src/services/*.ts",
+    "#schemas/*": "./src/schemas/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts"
   }

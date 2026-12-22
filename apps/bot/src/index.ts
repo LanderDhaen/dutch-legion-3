@@ -1,15 +1,37 @@
 import { NodeRuntime } from "@effect/platform-node"
-import { Effect, Redacted } from "effect"
-import { ConfigService } from "@/config"
-import { bot, commands } from "@/bot"
+import { Effect, Redacted, Result } from "effect"
+import { ConfigService } from "#config"
+import { bot, commands } from "#bot"
 import { EmbedBuilder, Events, inlineCode, MessageFlags } from "discord.js"
-import { getCommandName } from "@/lib/util"
+import { getCommandName } from "#lib/util"
+import { createMember } from "#server/member"
 
 const program = Effect.gen(function* () {
   const { discordToken } = yield* ConfigService
 
   bot.on(Events.ClientReady, (client) => {
     console.log(`Logged in as ${client.user.tag}!`)
+  })
+
+  bot.on(Events.GuildMemberAdd, async (member) => {
+    if (member.user.bot) return
+
+    const result = await createMember(
+      member.user.id,
+      member.user.username,
+      member.user.globalName
+    )
+
+    const joinChannel = bot.channels.cache.get("1551885631641096293")
+
+    if (!joinChannel || joinChannel.isDMBased() || !joinChannel.isSendable())
+      return
+
+    if (Result.isFailure(result)) return
+
+    await joinChannel.send(
+      `Welcome ${member.user.username} to the Dutch Legion!`
+    )
   })
 
   bot.on(Events.InteractionCreate, async (interaction) => {

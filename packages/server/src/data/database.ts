@@ -1,7 +1,7 @@
-import { Database } from "@/types/database"
+import { Database } from "#types/database"
 import { Executable, Kysely } from "kysely"
 import { Array, Context, Effect, Layer, Option, Schema } from "effect"
-import { KyselyService } from "./kysely";
+import { KyselyService } from "#data/kysely"
 
 const Info = Schema.Struct({
   code: Schema.String,

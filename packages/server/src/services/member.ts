@@ -1,5 +1,6 @@
 import { Context, Effect, Layer, Schema } from "effect"
-import { DatabaseService } from "@/database"
+import { DatabaseService } from "#data/database"
+import { CreateMemberInput, CreateMemberInputSchema } from "#schemas/member"
 
 export class MemberNotFoundError extends Schema.TaggedError<
   MemberNotFoundError,
@@ -17,8 +18,8 @@ export class MemberService extends Context.Service<MemberService>()(
       return {
         getMember: Effect.fn("MemberService.getMember")(function* (id: string) {
           return yield* database
-            .requireOne((db) =>
-              db
+            .requireOne((kysely) =>
+              kysely
                 .selectFrom("member")
                 .select(["member.id", "member.username", "member.globalName"])
                 .where("member.id", "=", id)
@@ -32,6 +33,39 @@ export class MemberService extends Context.Service<MemberService>()(
                       message: `Member with id ${id} could not be found`,
                     })
                   ),
+              })
+            )
+        }),
+        createMember: Effect.fn("MemberService.createMember")(function* (
+          input: CreateMemberInput
+        ) {
+          const { snowflake, username, globalName } =
+            yield* Schema.decodeUnknownEffect(CreateMemberInputSchema)(input)
+
+          return yield* database
+            .requireOne((kysely) =>
+              kysely
+                .insertInto("member")
+                .values({
+                  id: snowflake,
+                  username: username,
+                  globalName: globalName,
+                })
+                .onConflict((oc) =>
+                  oc.column("id").doUpdateSet((eb) => ({
+                    username: username,
+                    globalName: globalName,
+                    lastJoinedAt: new Date(),
+                    lastLeftAt: null,
+                    rejoins: eb("member.rejoins", "+", 1),
+                  }))
+                )
+                .returning(["id", "username", "globalName"])
+            )
+            .pipe(
+              Effect.catchTags({
+                DatabaseError: Effect.die,
+                NoSuchElementError: Effect.die,
               })
             )
         }),
