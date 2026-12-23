@@ -3,7 +3,7 @@ import { Effect, Redacted, Result } from "effect"
 import { ConfigService } from "#config"
 import { bot, commands } from "#bot"
 import { EmbedBuilder, Events, inlineCode, MessageFlags } from "discord.js"
-import { getCommandName } from "#lib/util"
+import { formatDateTime, getCommandName } from "#lib/util"
 import { createMember } from "#server/member"
 
 const program = Effect.gen(function* () {
@@ -27,11 +27,38 @@ const program = Effect.gen(function* () {
     if (!joinChannel || joinChannel.isDMBased() || !joinChannel.isSendable())
       return
 
-    if (Result.isFailure(result)) return
+    const embed = new EmbedBuilder()
+      .setTitle("Nieuw potentieel gespot!")
+      .setDescription(`${member.user} is zojuist lid geworden.`)
 
-    await joinChannel.send(
-      `Welcome ${member.user.username} to the Dutch Legion!`
-    )
+    if (Result.isFailure(result)) {
+      embed.setColor("Orange").setFooter({
+        text: "Er is iets misgegaan bij het registreren van de gegevens.",
+      })
+    }
+
+    if (Result.isSuccess(result)) {
+      embed.setColor("Green").setFields(
+        {
+          name: "Eerste keer",
+          value: formatDateTime(result.success.firstJoinedAt),
+        },
+        {
+          name: "Laatste keer",
+          value: result.success.lastLeftAt
+            ? formatDateTime(result.success.lastLeftAt)
+            : "*Niet beschikbaar*",
+        },
+        {
+          name: "Aantal keer",
+          value: `${result.success.rejoins > 0 ? result.success.rejoins + 1 : "*Dit is de eerste keer*"}`,
+        }
+      )
+    }
+
+    await joinChannel.send({
+      embeds: [embed],
+    })
   })
 
   bot.on(Events.InteractionCreate, async (interaction) => {

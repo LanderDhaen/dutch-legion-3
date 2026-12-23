@@ -10,3 +10,10 @@ export const getCommandName = (
   ]
     .filter(Boolean)
     .join(" ")}`
+
+export const formatDateTime = (date: Date) =>
+  date.toLocaleString("nl-NL", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "Europe/Amsterdam",
+  })

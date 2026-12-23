@@ -56,11 +56,18 @@ export class MemberService extends Context.Service<MemberService>()(
                     username: username,
                     globalName: globalName,
                     lastJoinedAt: new Date(),
-                    lastLeftAt: null,
                     rejoins: eb("member.rejoins", "+", 1),
                   }))
                 )
-                .returning(["id", "username", "globalName"])
+                .returning([
+                  "member.id",
+                  "member.username",
+                  "member.globalName",
+                  "member.firstJoinedAt",
+                  "member.lastJoinedAt",
+                  "member.lastLeftAt",
+                  "member.rejoins",
+                ])
             )
             .pipe(
               Effect.catchTags({
