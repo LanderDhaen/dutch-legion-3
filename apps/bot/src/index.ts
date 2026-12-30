@@ -25,7 +25,11 @@ const program = Effect.gen(function* () {
   })
 
   bot.on(Events.GuildMemberAdd, async (member) => {
-    if (member.user.bot) return
+    if (member.user.bot) {
+      return console.log(
+        "[GuildMemberAdd] DL Manager ignored a bot joining the server."
+      )
+    }
 
     const result = await createMember(
       member.user.id,
@@ -33,10 +37,21 @@ const program = Effect.gen(function* () {
       member.user.globalName
     )
 
-    const joinChannel = bot.channels.cache.get("1551885631641096293")
+    // TODO: Store and retrieve the system channel ID from the database instead of hardcoding it.
 
-    if (!joinChannel || joinChannel.isDMBased() || !joinChannel.isSendable())
-      return
+    const systemChannel = bot.channels.cache.get("1551885631641096293")
+
+    if (!systemChannel) {
+      return console.log(
+        "[GuildMemberAdd] DL Manager could not find the system channel."
+      )
+    }
+
+    if (systemChannel.isDMBased() || !systemChannel.isSendable()) {
+      return console.log(
+        "[GuildMemberAdd] DL Manager can't send messages to this channel."
+      )
+    }
 
     const container = new ContainerBuilder()
       .addTextDisplayComponents(
@@ -94,7 +109,7 @@ const program = Effect.gen(function* () {
       )
     }
 
-    await joinChannel.send({
+    await systemChannel.send({
       components: [container],
       flags: MessageFlags.IsComponentsV2,
     })
