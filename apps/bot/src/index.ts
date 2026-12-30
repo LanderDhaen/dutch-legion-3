@@ -2,7 +2,18 @@ import { NodeRuntime } from "@effect/platform-node"
 import { Effect, Redacted, Result } from "effect"
 import { ConfigService } from "#config"
 import { bot, commands } from "#bot"
-import { EmbedBuilder, Events, inlineCode, MessageFlags } from "discord.js"
+import {
+  CollapsibleBuilder,
+  CollapsibleItemBuilder,
+  Colors,
+  ContainerBuilder,
+  EmbedBuilder,
+  Events,
+  inlineCode,
+  MessageFlags,
+  SeparatorBuilder,
+  TextDisplayBuilder,
+} from "discord.js"
 import { formatDateTime, getCommandName } from "#lib/util"
 import { createMember } from "#server/member"
 
@@ -27,37 +38,65 @@ const program = Effect.gen(function* () {
     if (!joinChannel || joinChannel.isDMBased() || !joinChannel.isSendable())
       return
 
-    const embed = new EmbedBuilder()
-      .setTitle("Nieuw potentieel gespot!")
-      .setDescription(`${member.user} is zojuist lid geworden.`)
+    const container = new ContainerBuilder()
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent("### Versterking gearriveerd!"),
+        new TextDisplayBuilder().setContent(
+          `${member.user} is zojuist lid geworden`
+        )
+      )
+      .addSeparatorComponents(new SeparatorBuilder())
 
-    if (Result.isFailure(result)) {
-      embed.setColor("Orange").setFooter({
-        text: "Er is iets misgegaan bij het registreren van de gegevens.",
-      })
-    }
+    const collapsible = new CollapsibleBuilder().addItems(
+      new CollapsibleItemBuilder()
+        .setLabel("Gebruikersinformatie")
+        .setDescription("Bekijk de informatie van Discord.")
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(
+            `**Gebruikersnaam:** \n ${member.user.username}`
+          ),
+          new TextDisplayBuilder().setContent(
+            `**Globale naam:** \n ${member.user.globalName ?? "*Niet beschikbaar*"}`
+          ),
+          new TextDisplayBuilder().setContent(
+            `**Aangemaakt:** \n ${formatDateTime(member.user.createdAt)}`
+          )
+        )
+    )
+
+    container.addCollapsibleComponents(collapsible)
 
     if (Result.isSuccess(result)) {
-      embed.setColor("Green").setFields(
-        {
-          name: "Eerste keer",
-          value: formatDateTime(result.success.firstJoinedAt),
-        },
-        {
-          name: "Laatste keer",
-          value: result.success.lastLeftAt
-            ? formatDateTime(result.success.lastLeftAt)
-            : "*Niet beschikbaar*",
-        },
-        {
-          name: "Aantal keer",
-          value: `${result.success.rejoins > 0 ? result.success.rejoins + 1 : "*Dit is de eerste keer*"}`,
-        }
+      container.setAccentColor(Colors.Green)
+
+      collapsible.addItems(
+        new CollapsibleItemBuilder()
+          .setLabel("Systeeminformatie")
+          .setDescription("Bekijk de informatie van ons systeem.")
+          .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(
+              `**Eerste keer:** \n ${formatDateTime(result.success.firstJoinedAt)}`
+            ),
+            new TextDisplayBuilder().setContent(
+              `**Laatste keer:** \n ${formatDateTime(result.success.lastJoinedAt) ?? formatDateTime(result.success.firstJoinedAt)}`
+            ),
+            new TextDisplayBuilder().setContent(
+              `**Aantal keer:** \n ${result.success.rejoins + 1}`
+            )
+          )
+      )
+    } else {
+      container.setAccentColor(Colors.Orange)
+      container.addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          "-# De registratie van deze gebruiker kon niet worden voltooid."
+        )
       )
     }
 
     await joinChannel.send({
-      embeds: [embed],
+      components: [container],
+      flags: MessageFlags.IsComponentsV2,
     })
   })
 
